@@ -46,7 +46,7 @@
   },
   "optionalDependencies": {
     "mongodb": "^7.8.0",
-    "mssql": "^12.7.13",
+    "mssql": "^12.8.1",
     "mysql2": "^3.24.6",
     "pg": "8.23.1",
     "socks": "2.8.10",
@@ -60,7 +60,7 @@
     "@types/jest": "^30.0.0",
     "@types/js-yaml": "^4.0.9",
     "@types/jsdom": "^30.0.0",
-    "@types/mssql": "^12.3.0",
+    "@types/mssql": "^12.3.1",
     "@types/node": "^24.19.2",
     "@types/pg": "^8.23.1",
     "@types/semver": "^7.8.0",

@@ -230,7 +230,16 @@ export function adaptArgsForTool(
   // If the live schema still has a required field we did not supply while the
   // caller handed us a key the schema rejects, the alias map is behind upstream.
   // Say so here, naming the gap, so the next rename is a one-line diagnosis.
+  // Upstream marks some fields required yet gives them a default (screenshot `scale`: 'css');
+  // the server does not apply it, so a caller that never heard of the field fails. Fill it.
   const required = tool?.inputSchema?.required ?? [];
+  const properties = tool?.inputSchema?.properties ?? {};
+  for (const key of required) {
+    const fallback = (properties[key] as { default?: unknown } | undefined)?.default;
+    if (adapted[key] === undefined && fallback !== undefined) {
+      adapted[key] = fallback;
+    }
+  }
   const missingRequired = required.filter((k) => adapted[k] === undefined);
   const droppedKeys = Object.keys(args).filter((k) => !allowedKeys.has(k));
   if (missingRequired.length > 0 && droppedKeys.length > 0) {

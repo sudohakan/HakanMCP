@@ -42,6 +42,19 @@ describe('adaptArgsForTool', () => {
     );
   });
 
+  it('fills a required field from its schema default (screenshot scale)', () => {
+    const screenshotSchema = {
+      name: 'browser_take_screenshot',
+      inputSchema: {
+        type: 'object',
+        properties: { filename: {}, type: {}, scale: { default: 'css', enum: ['css', 'device'] } },
+        required: ['scale'],
+      },
+    };
+    const out = adaptArgsForTool(screenshotSchema, { path: '/tmp/a.png', filename: '/tmp/a.png', type: 'png' });
+    expect(out).toEqual({ filename: '/tmp/a.png', type: 'png', scale: 'css' });
+  });
+
   it('does not throw when a required field is missing but no unknown key was sent', () => {
     // Caller bug, not a rename — let it surface downstream, do not mask it as a rename.
     const out = adaptArgsForTool(clickSchema, { doubleClick: true });

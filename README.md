@@ -22,7 +22,7 @@
 
 ## Installation
 
-Prerequisites: Node.js 20 or newer, npm, and git.
+Prerequisites: Node.js 22 or newer, npm, and git.
 
 ```bash
 git clone https://github.com/sudohakan/HakanMCP.git

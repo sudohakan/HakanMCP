@@ -1,6 +1,6 @@
 # HakanMCP — Claude Code Configuration
 
-> MCP tool server for Claude Code. ESM, Node >= 20.
+> MCP tool server for Claude Code. ESM, Node >= 22.
 
 ## Project Overview
 
@@ -196,7 +196,7 @@ path is demonstrably worse.
 
 ## Tech Stack
 
-- **Runtime:** Node.js >= 20, ESM (`"type": "module"`)
+- **Runtime:** Node.js >= 22, ESM (`"type": "module"`)
 - **Language:** TypeScript 5.x (`tsc -p tsconfig.build.json`)
 - **Bundler:** esbuild (entry + code-split chunks)
 - **MCP SDK:** `@modelcontextprotocol/sdk` (STDIO transport)

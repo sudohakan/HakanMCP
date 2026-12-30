@@ -246,11 +246,11 @@ export class DatabasePoolManager {
     }
 
     this.cleanupInterval = setInterval(() => {
-      this.cleanupIdlePools();
+      void this.cleanupIdlePools();
     }, this.cleanupIntervalMs);
 
     process.on('beforeExit', () => {
-      this.closeAll();
+      void this.closeAll();
     });
 
     logger.debug('Auto-cleanup started', {

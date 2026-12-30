@@ -408,7 +408,7 @@ function removeCachedBrowserConnection(connectionId: string): void {
 
 if (!(globalThis as Record<symbol, boolean>)[BEFORE_EXIT_FLAG]) {
   process.on('beforeExit', () => {
-    connectionManager.disconnectAll();
+    void connectionManager.disconnectAll();
   });
   (globalThis as Record<symbol, boolean>)[BEFORE_EXIT_FLAG] = true;
 }

@@ -80,8 +80,13 @@ class MongoConnectionManager {
       }
     }
 
+    // runs from a timer: an escaped rejection ends the whole server (index.ts unhandledRejection)
     for (const id of toRemove) {
-      await this.disconnect(id);
+      try {
+        await this.disconnect(id);
+      } catch (err) {
+        logger.error('Error closing idle MongoDB connection', err, { connectionId: id });
+      }
     }
   }
 }
@@ -89,12 +94,12 @@ class MongoConnectionManager {
 const connectionManager = new MongoConnectionManager();
 
 process.on('beforeExit', () => {
-  connectionManager.disconnectAll();
+  void connectionManager.disconnectAll();
 });
 
 let cleanupTimer: NodeJS.Timeout | undefined;
 if (process.env.NODE_ENV !== 'test') {
-  cleanupTimer = setInterval(() => connectionManager.cleanup(), 5 * 60 * 1000);
+  cleanupTimer = setInterval(() => void connectionManager.cleanup(), 5 * 60 * 1000);
 }
 
 export const stopMongoCleanup = () => {

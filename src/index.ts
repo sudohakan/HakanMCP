@@ -135,7 +135,7 @@ async function main() {
 
   // Phase 3: Defer heavy services
   let stopToolHealthCheckRef: (() => void) | null = null;
-  setImmediate(async () => {
+  const startHeavyServices = async () => {
     try {
       const { backupService } = await import('./services/backupService.js');
       const { scheduleDailyHealthCheck } = await import('./services/toolHealthCheck.js');
@@ -177,7 +177,8 @@ async function main() {
     } catch (err) {
       logger.error('Phase 3 initialization failed', { error: err instanceof Error ? err.message : String(err) });
     }
-  });
+  };
+  setImmediate(() => void startHeavyServices());
 
   let shuttingDown = false;
   const gracefulShutdown = async (signal: string) => {
@@ -204,8 +205,8 @@ async function main() {
     process.exit(0);
   };
 
-  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
-  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+  process.on('SIGINT', () => void gracefulShutdown('SIGINT'));
+  process.on('SIGTERM', () => void gracefulShutdown('SIGTERM'));
 }
 
 function registerPlaceholders(
@@ -228,7 +229,7 @@ function startGuardianLoop(
   if (role !== 'main') return;
 
   const interval = config.monitoring?.checkInterval ?? 300_000;
-  setInterval(async () => {
+  const checkHeap = async () => {
     try {
       const memUsage = process.memoryUsage();
       const heapUsedMB = memUsage.heapUsed / 1024 / 1024;
@@ -247,7 +248,8 @@ function startGuardianLoop(
     } catch (err) {
       logger.error('Guardian loop error', { error: err instanceof Error ? err.message : String(err) });
     }
-  }, interval);
+  };
+  setInterval(() => void checkHeap(), interval);
 }
 
 main().catch((err) => {

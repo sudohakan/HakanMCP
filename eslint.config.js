@@ -37,6 +37,15 @@ export default [
     },
   },
   {
+    // Type-aware: a promise nobody awaits loses its error. Only files in tsconfig.json carry type information.
+    files: ["src/**/*.ts", "bin/**/*.ts"],
+    languageOptions: { parserOptions: { projectService: true } },
+    rules: {
+      "@typescript-eslint/no-floating-promises": "error",
+      "@typescript-eslint/no-misused-promises": "error",
+    },
+  },
+  {
     ignores: [
       "dist/**",
       "node_modules/**",

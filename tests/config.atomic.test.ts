@@ -21,6 +21,8 @@ const setupConfigModuleWithFailingWrite = async () => {
 
   const files = new Map<string, string>();
   files.set(CONFIG_PATH, originalContent);
+  // projectRoot.ts walks up to the nearest package.json; without it the root resolves to "/"
+  files.set(path.join(process.cwd(), 'package.json'), '{}');
 
   const fsMock = {
     existsSync: jest.fn((p: string) => files.has(p)),
@@ -29,7 +31,7 @@ const setupConfigModuleWithFailingWrite = async () => {
       return files.get(p);
     }),
     writeFileSync: jest.fn((p: string, content: string) => {
-      if (p.endsWith('.tmp')) {
+      if (p.includes('.tmp.')) {
         throw new Error('ENOSPC: no space left on device');
       }
       files.set(p, content);

@@ -159,11 +159,14 @@ describe('common utilities', () => {
       }
     });
 
+    const tmpFilesOf = (file: string) =>
+      fs.readdirSync(tmpDir).map((name) => path.join(tmpDir, name)).filter((p) => p.startsWith(`${file}.tmp.`));
+
     it('writes and renames successfully', () => {
       const f = path.join(tmpDir, 'ok.txt');
       atomicWriteFileSync(f, 'hello');
       expect(fs.readFileSync(f, 'utf8')).toBe('hello');
-      expect(fs.existsSync(f + '.tmp')).toBe(false);
+      expect(tmpFilesOf(f)).toEqual([]);
     });
 
     it('preserves original on write error, logs and cleans up .tmp', () => {
@@ -171,7 +174,7 @@ describe('common utilities', () => {
       fs.writeFileSync(f, 'original', 'utf8');
       const origWrite = fs.writeFileSync.bind(fs);
       const writeSpy = jest.spyOn(fs, 'writeFileSync').mockImplementation((p, ...args) => {
-        if (typeof p === 'string' && p.endsWith('.tmp')) {
+        if (typeof p === 'string' && p.includes('.tmp.')) {
           throw new Error('ENOSPC: disk full');
         }
         return origWrite(p as fs.PathLike, ...args);
@@ -179,7 +182,7 @@ describe('common utilities', () => {
       expect(fs.readFileSync(f, 'utf8')).toBe('original');
       expect(() => atomicWriteFileSync(f, 'new')).toThrow('ENOSPC');
       expect(fs.readFileSync(f, 'utf8')).toBe('original');
-      expect(fs.existsSync(f + '.tmp')).toBe(false);
+      expect(tmpFilesOf(f)).toEqual([]);
       writeSpy.mockRestore();
     });
 
@@ -191,9 +194,9 @@ describe('common utilities', () => {
       });
       expect(() => atomicWriteFileSync(f, 'new')).toThrow('EXDEV');
       expect(fs.readFileSync(f, 'utf8')).toBe('original');
-      expect(fs.readFileSync(f + '.tmp', 'utf8')).toBe('new');
+      const [leftover] = tmpFilesOf(f);
+      expect(fs.readFileSync(leftover!, 'utf8')).toBe('new');
       renameSpy.mockRestore();
-      fs.unlinkSync(f + '.tmp');
     });
   });
 });

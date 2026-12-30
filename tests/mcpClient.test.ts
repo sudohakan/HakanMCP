@@ -237,6 +237,9 @@ const loadMcpClientModule = async () => {
   return import('../src/tools/mcpClient');
 };
 
+const browserTool = (mod: typeof import('../src/tools/mcpClient')) =>
+  mod.mcpClientTools.find((entry) => entry.name === 'browser')!;
+
 describe('mcp browser wrapper tools', () => {
   it('reuses cached playwright connections for identical browser options', async () => {
     const mod = await loadMcpClientModule();
@@ -250,11 +253,8 @@ describe('mcp browser wrapper tools', () => {
       tools: [{ name: 'browser_navigate' }, { name: 'browser_snapshot' }],
     });
 
-    const tool = mod.mcpClientTools.find((entry) => entry.name === 'mcp_browserConnect');
-    expect(tool).toBeDefined();
-
-    await tool!.handler({ browser: 'chrome', headless: true, isolated: true });
-    await tool!.handler({ browser: 'chrome', headless: true, isolated: true });
+    await browserTool(mod).handler({ action: 'connect', browser: 'chrome', headless: true, isolated: true });
+    await browserTool(mod).handler({ action: 'connect', browser: 'chrome', headless: true, isolated: true });
 
     expect(connectSpy).toHaveBeenCalledTimes(1);
     expect(sendRequestSpy).toHaveBeenCalledWith('browser-1', 'tools/list');
@@ -288,8 +288,8 @@ describe('mcp browser wrapper tools', () => {
       })
       .mockResolvedValueOnce({ content: [{ type: 'text', text: 'saved screenshot' }] });
 
-    const tool = mod.mcpClientTools.find((entry) => entry.name === 'mcp_browserNavigateExtract');
-    const result = await tool!.handler({
+    const result = await browserTool(mod).handler({
+      action: 'navigateExtract',
       url: 'https://example.com',
       screenshotPath: 'proof.png',
     });
@@ -325,8 +325,8 @@ describe('mcp browser wrapper tools', () => {
         content: [{ type: 'text', text: 'heading "Example App"\nbutton "Open"' }],
       });
 
-    const tool = mod.mcpClientTools.find((entry) => entry.name === 'mcp_browserNavigateExtract');
-    const result = await tool!.handler({
+    const result = await browserTool(mod).handler({
+      action: 'navigateExtract',
       url: 'https://example.com',
       cdpEndpoint: 'http://127.0.0.1:9222',
       extension: true,
@@ -379,8 +379,7 @@ describe('mcp browser wrapper tools', () => {
         ],
       });
 
-    const tool = mod.mcpClientTools.find((entry) => entry.name === 'mcp_browserProbeLogin');
-    const result = await tool!.handler({ url: 'https://auth.example.com' });
+    const result = await browserTool(mod).handler({ action: 'probeLogin', url: 'https://auth.example.com' });
     const parsed = JSON.parse(result.content[0].text ?? '') as {
       loginDetected?: boolean;
       confidence?: string;
@@ -419,8 +418,8 @@ describe('mcp browser wrapper tools', () => {
         content: [{ type: 'text', text: 'heading "Evidence"\nbutton "Export"\ntext "target text appeared"' }],
       });
 
-    const tool = mod.mcpClientTools.find((entry) => entry.name === 'mcp_browserCaptureProof');
-    const result = await tool!.handler({
+    const result = await browserTool(mod).handler({
+      action: 'captureProof',
       url: 'https://example.com/app',
       waitForText: 'target text appeared',
       screenshotPath: 'evidence.png',
@@ -454,13 +453,9 @@ describe('mcp browser wrapper tools', () => {
       .spyOn(mod.connectionManager, 'disconnect')
       .mockResolvedValue(undefined);
 
-    const connectTool = mod.mcpClientTools.find((entry) => entry.name === 'mcp_browserConnect');
-    await connectTool!.handler({ browser: 'firefox' });
+    await browserTool(mod).handler({ action: 'connect', browser: 'firefox' });
 
-    const disconnectTool = mod.mcpClientTools.find(
-      (entry) => entry.name === 'mcp_browserDisconnect',
-    );
-    const result = await disconnectTool!.handler({});
+    const result = await browserTool(mod).handler({ action: 'disconnect' });
     const parsed = JSON.parse(result.content[0].text ?? '') as { disconnected?: string[] };
 
     expect(disconnectSpy).toHaveBeenCalledWith('browser-4');

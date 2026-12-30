@@ -1,12 +1,12 @@
 /**
  * E2E: all native tool IDs return valid SysIntResult shape through the dispatcher.
  * Tests shape validation only — not data correctness (system state varies on CI).
- * All 107 native tools from the catalog are exercised here.
+ * Every tool in the catalog is exercised here; the completeness test keeps this list equal to it.
  */
 
 import { jest } from '@jest/globals';
 
-// All 107 native tool IDs from the catalog (Phase 0–5)
+// Native tool IDs from the catalog (Phase 0–5)
 const ALL_NATIVE_TOOL_IDS = [
   // Phase 1: Process
   'process-list',
@@ -245,12 +245,9 @@ describe('Catalog completeness', () => {
     getCatalog = loaderMod.getCatalog;
   });
 
-  it('catalog contains all 107 native tool IDs', () => {
-    const catalog = getCatalog();
-    const catalogIds = catalog.tools.map((t) => t.id);
-    for (const id of ALL_NATIVE_TOOL_IDS) {
-      expect(catalogIds).toContain(id);
-    }
+  it('the tool list above equals the catalog', () => {
+    const catalogIds = getCatalog().tools.map((t) => t.id);
+    expect([...ALL_NATIVE_TOOL_IDS].sort()).toEqual([...catalogIds].sort());
   });
 
   it('all catalog tools have required fields', () => {

@@ -43,16 +43,16 @@ try {
   Get-ChildItem -Path $basePath -ErrorAction SilentlyContinue | ForEach-Object {
     $ext = $_.PSChildName
     try {
-      $vals = Get-ItemProperty -Path $_.PSPath -ErrorAction SilentlyContinue
-      if ($vals -and $vals.MRUListEx) {
+      # GetValue on the open key: Get-ItemProperty is ~50 ms per key and fails on names holding a slash
+      $mruList = $_.GetValue('MRUListEx')
+      if ($mruList) {
         # MRUListEx is binary: sequence of 4-byte little-endian integers
-        $mruList = $vals.MRUListEx
         $slot = 0
         for ($i = 0; $i -lt $mruList.Length - 3; $i += 4) {
           $idx = [System.BitConverter]::ToInt32($mruList, $i)
           if ($idx -eq -1) { break }
           $valName = "$idx"
-          $raw = $vals.$valName
+          $raw = $_.GetValue($valName)
           if ($raw -is [byte[]]) {
             # MRU value: unicode string terminated by null, followed by shell item data
             $nullPos = 0

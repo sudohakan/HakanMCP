@@ -41,7 +41,7 @@ describe('BackupService', () => {
     const first = await service.createBackup();
     expect(fs.existsSync(first)).toBe(true);
 
-    const second = await service.createBackup();
+    const second = await service.createBackup({ skipIntervalCheck: true });
     expect(fs.existsSync(second)).toBe(true);
 
     const backups = service.listBackups();

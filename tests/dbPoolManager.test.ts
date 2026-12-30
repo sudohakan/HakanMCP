@@ -87,8 +87,8 @@ describe('DatabasePoolManager', () => {
 
   it('creates and reuses PostgreSQL pools', async () => {
     const setup = await setupDbPoolManager();
-    const pool1 = setup.manager.getPgPool('postgres://user:pass@host/db');
-    const pool2 = setup.manager.getPgPool('postgres://user:pass@host/db');
+    const pool1 = await setup.manager.getPgPool('postgres://user:pass@host/db');
+    const pool2 = await setup.manager.getPgPool('postgres://user:pass@host/db');
 
     expect(pool1).toBe(pool2);
     expect(setup.pgConstructor).toHaveBeenCalledTimes(1);
@@ -162,7 +162,7 @@ describe('DatabasePoolManager', () => {
 
   it('closeAll stops auto cleanup and clears pools', async () => {
     const setup = await setupDbPoolManager();
-    const pgPool = setup.manager.getPgPool('postgres://user:pass@host/db');
+    const pgPool = await setup.manager.getPgPool('postgres://user:pass@host/db');
     await setup.manager.closeAll();
 
     expect(pgPool.end).toHaveBeenCalled();

@@ -8,6 +8,10 @@ updates:
       day: "monday"
       time: "09:00"
     open-pull-requests-limit: 10
+    # one PR for all in-range updates: ten single PRs filled the limit and stopped new ones
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
     ignore:
       # Majors that fail CI (eslint 10, js-yaml 5, typescript 7) or need a newer Node than the
       # Node 20 floor (@types/node majors, better-sqlite3 13 wants Node >= 22)
